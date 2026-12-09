@@ -2,7 +2,6 @@
 from flask import Flask, jsonify
 def create_app():
     """Создаёт и настраивает экземпляр приложения."""
-    debug_note = "draft"
     application = Flask(__name__)
     @application.get("/health")
     def health():
