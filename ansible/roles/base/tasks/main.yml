@@ -2,10 +2,10 @@
 - name: Assert supported VM platform
   ansible.builtin.assert:
     that:
-      - ansible_distribution == "Ubuntu"
-      - ansible_distribution_version is version("24.04", "==")
-      - ansible_architecture == "x86_64"
-    fail_msg: "Требуется Ubuntu Server 24.04 amd64"
+      - ansible_facts['distribution'] == "Ubuntu"
+      - ansible_facts['distribution_version'] is version("24.04", "==")
+      - ansible_facts['architecture'] in ["x86_64", "aarch64"]
+    fail_msg: "Требуется Ubuntu Server 24.04 amd64 or arm64"
 - name: Install base packages and remote module dependencies
   ansible.builtin.apt:
     name:
@@ -19,17 +19,22 @@
     state: present
     update_cache: true
     cache_valid_time: 3600
+- name: Check existing Docker repository
+  ansible.builtin.stat:
+    path: /etc/apt/sources.list.d/docker.sources
+  register: docker_repo_file
 - name: Add Docker official repository
   ansible.builtin.deb822_repository:
     name: docker
     types: [deb]
     uris: https://download.docker.com/linux/ubuntu
-    suites: "{{ ansible_distribution_release }}"
+    suites: "{{ ansible_facts['distribution_release'] }}"
     components: [stable]
-    architectures: [amd64]
+    architectures: ["{{ 'arm64' if ansible_facts['architecture'] == 'aarch64' else 'amd64' }}"]
     signed_by: https://download.docker.com/linux/ubuntu/gpg
     state: present
   register: docker_repository
+  when: not docker_repo_file.stat.exists
 - name: Install Docker Engine
   ansible.builtin.apt:
     name:

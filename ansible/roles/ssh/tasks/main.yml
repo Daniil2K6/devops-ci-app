@@ -17,7 +17,7 @@
   ansible.posix.authorized_key:
     user: devops
     state: present
-    key: "{{ lookup('file', lookup('env', 'HOME') + '/.ssh/devops_vm.pub') }}"
+    key: "{{ lookup('file', lookup('env', 'HOME') + '/.ssh/ci_deploy.pub') }}"
     manage_dir: false
 - name: Allow non-interactive automation sudo
   ansible.builtin.copy:
@@ -30,12 +30,13 @@
 - name: Harden SSH only after key installation
   ansible.builtin.copy:
     content: |
+      Port 2222
       PermitRootLogin no
       PasswordAuthentication no
       KbdInteractiveAuthentication no
       PubkeyAuthentication yes
       PermitEmptyPasswords no
-      AllowUsers student devops
+      AllowUsers devops
       X11Forwarding no
     dest: /etc/ssh/sshd_config.d/00-ansible-hardening.conf
     owner: root
@@ -49,8 +50,9 @@
     port: "{{ item }}"
     proto: tcp
   loop:
-    - "22"
+    - "2222"
     - "80"
+    - "443"
 - name: Set incoming firewall policy
   community.general.ufw:
     default: deny

@@ -2,5 +2,5 @@
 app_image: ghcr.io/daniil2k6/devops-ci-app
 app_tag: "REPLACE_WITH_PUBLISHED_SHA"
 app_container_name: devops-ci-app
-app_host_port: 5000
+app_host_port: 15000
 app_internal_port: 5000
